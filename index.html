@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8e8f0">
+  <title>pink tools — подбор фильтров</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .workspace { grid-template-areas: "input output" "help help"; }
+    .help-panel { grid-area: help; }
+    .hint { color: var(--muted); font-size: 11px; line-height: 1.6; margin: 12px 0 0; }
+    .match-summary { color: var(--muted); font-size: 11px; }
+    .output-panel textarea { min-height: 310px; }
+    @media (max-width:700px) { .workspace { grid-template-areas: "input" "output" "help"; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand-copy"><h1>pink tools</h1><p>небольшой помощник для работы с товарами</p></div>
+      <div class="theme-picker">
+        <button class="theme-toggle" id="themeToggle" type="button" aria-expanded="false" aria-controls="themeOptions"><span class="theme-dot" aria-hidden="true"></span><span>Цвет</span></button>
+        <div class="theme-options" id="themeOptions" role="group" aria-label="Цветовая тема" hidden>
+          <button class="theme-option" type="button" data-theme-choice="pink" aria-pressed="true"><span style="--swatch:#e9b4cc"></span>Розовый</button>
+          <button class="theme-option" type="button" data-theme-choice="vanilla" aria-pressed="false"><span style="--swatch:#eadb9b"></span>Ванильный</button>
+          <button class="theme-option" type="button" data-theme-choice="pistachio" aria-pressed="false"><span style="--swatch:#c9d9a9"></span>Фисташковый</button>
+          <button class="theme-option" type="button" data-theme-choice="blue" aria-pressed="false"><span style="--swatch:#b9d7e8"></span>Голубой</button>
+          <button class="theme-option" type="button" data-theme-choice="lavender" aria-pressed="false"><span style="--swatch:#d0c1e5"></span>Лавандовый</button>
+          <button class="theme-option" type="button" data-theme-choice="peach" aria-pressed="false"><span style="--swatch:#e8c4aa"></span>Персиковый</button>
+        </div>
+      </div>
+    </header>
+    <section class="intro">
+      <div class="eyebrow">PINK TOOLS · ОТДЕЛЬНЫЙ ИНСТРУМЕНТ</div>
+      <h2>Подбор <span>фильтров</span></h2>
+      <p>Найди значения фильтров по характеристикам товара.</p>
+    </section>
+    <section class="workspace">
+      <div class="panel input-panel">
+        <div class="panel-heading"><label for="sourceText">Фильтры и характеристики</label><button class="text-button" id="clearInput" type="button">Очистить</button></div>
+        <textarea id="sourceText" placeholder="Вставь сюда весь скопированный текст: список фильтров и характеристики товара…" spellcheck="false"></textarea>
+        <div class="input-meta"><span id="inputCount">0 символов</span><span>можно вставлять целиком</span></div>
+        <button class="convert-button" id="matchButton" type="button">Подобрать фильтры <span aria-hidden="true">→</span></button>
+      </div>
+      <div class="panel output-panel">
+        <div class="panel-heading"><label for="resultText">Результат</label><span class="output-count" id="outputCount">—</span></div>
+        <textarea id="resultText" placeholder="Здесь появятся найденные пары «фильтр: значение»…" spellcheck="false" readonly></textarea>
+        <div class="output-actions"><button class="copy-button" id="copyButton" type="button"><span>▣</span> Копировать результат</button><span class="copy-status" id="copyStatus" role="status"></span></div>
+        <p class="hint" id="matchSummary">Ненайденные фильтры пропускаются. Неоднозначные совпадения не подставляются.</p>
+      </div>
+      <div class="panel help-panel"><div class="settings-title"><span class="settings-icon">✧</span> Как работает подбор</div><p class="hint">Инструмент читает названия фильтров и характеристики, сопоставляет похожие формулировки и выводит найденные значения в исходном порядке фильтров. Уверенные совпадения выводятся обычно, а неоднозначные или неточные помечаются значком ⚠ и подписью «ПРОВЕРИТЬ». Если есть несколько близких вариантов, они показываются рядом. Ненайденные фильтры пропускаются.</p></div>
+    </section>
+    <footer><span>pink tools</span><span class="footer-flower">✿</span></footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
