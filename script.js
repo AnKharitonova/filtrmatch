@@ -18,7 +18,7 @@ document.addEventListener('click', e => { if (!e.target.closest('.theme-picker')
 const normalize = s => String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/[()\[\],.;:]/g, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/\s+/g, ' ');
 const aliases = [
   [/^количество конфорок$/, ['количество зон нагрева','число конфорок','зоны нагрева']],
-  [/^материал варочной поверхности$/, ['материал поверхности','материал панели','материал']],
+  [/^материал варочной поверхности$/, ['материал поверхности','материал панели','тип материала варочной поверхности']],
   [/^тип установки$/, ['тип установки вар поверхность варочная поверхность','тип установки варочная поверхность','тип установки вар поверхность']],
   [/^тип панели$/, ['тип варочной панели','тип плиты']],
   [/^управление$/, ['тип управления']],
@@ -27,7 +27,6 @@ const aliases = [
   [/^материал решетки$/, ['материал решетки','материал решётки']],
   [/^газконтроль$/, ['газ контроль']],
   [/^встроенная вытяжка$/, ['наличие встроенной вытяжки']],
-  [/^ширина см$/, ['ширина']], [/^высота см$/, ['высота']], [/^глубина см$/, ['глубина']],
   [/^наличие вилки$/, ['вилка']], [/^длина сетевого шнура м$/, ['длина шнура','длина сетевого шнура']],
   [/^wok конфорка$/, ['вок конфорка','wok']],
   [/^индикация остаточного тепла$/, ['остаточное тепло']],
@@ -88,10 +87,21 @@ function similarity(a, b) {
   const overlap = [...aa].filter(x => bb.has(x)).length;
   return overlap / new Set([...aa, ...bb]).size;
 }
+function cleanValue(value) {
+  return String(value || '').trim().replace(/(?<![\p{L}\p{N}])(-?\d+)[.,]0+(?![\p{L}\p{N}])/gu, '$1');
+}
 function findValue(filter, specs) {
+  const filterKey = normalize(filter);
+  const dimension = filterKey.match(/^(ширина|высота|глубина)(?: см)?$/)?.[1];
+  // Для одноимённых размерных фильтров допускаем только ту же ось измерения.
+  const eligibleSpecs = dimension
+    ? specs.filter(spec => normalize(spec.key).match(/^(ширина|высота|глубина)(?: см)?$/)?.[1] === dimension)
+    : specs;
+  const exact = eligibleSpecs.find(spec => normalize(spec.key) === filterKey);
+  if (exact) return { value: cleanValue(exact.value), needsReview: false, alternatives: [] };
   const forms = keyForms(filter);
   const ranked = [];
-  for (const spec of specs) {
+  for (const spec of eligibleSpecs) {
     const specForms = keyForms(spec.key);
     const score = Math.max(...forms.flatMap(a => specForms.map(b => similarity(a, b))));
     if (score >= .58) ranked.push({ ...spec, score });
@@ -107,36 +117,41 @@ function findValue(filter, specs) {
   // Нечёткие совпадения и близкие конкурирующие варианты отправляем на проверку.
   const needsReview = best.score < .78 || alternatives.length > 0;
   return {
-    value: best.value,
+    value: cleanValue(best.value),
     needsReview,
-    alternatives: alternatives.map(item => `${item.key}: ${item.value}`)
+    alternatives: alternatives.map(item => `${item.key}: ${cleanValue(item.value)}`)
   };
 }
 function runMatcher() {
   const text = $('sourceText').value;
   const filters = extractFilters(text);
   const specs = extractSpecs(text);
-  const output = [];
-  let reviewCount = 0;
+  const confident = [];
+  const review = [];
   for (const filter of filters) {
     const match = findValue(filter, specs);
-    if (!match) continue;
+    if (!match) {
+      review.push(`⚠ ПРОВЕРИТЬ — ${filter}: значение не найдено`);
+      continue;
+    }
     if (match.needsReview) {
-      reviewCount++;
       const alternatives = match.alternatives.length ? ` (также подходит: ${match.alternatives.join('; ')})` : '';
-      output.push(`⚠ ПРОВЕРИТЬ — ${filter}: ${match.value}${alternatives}`);
+      review.push(`⚠ ПРОВЕРИТЬ — ${filter}: ${match.value}${alternatives}`);
     } else {
-      output.push(`${filter}: ${match.value}`);
+      confident.push(`${filter}: ${match.value}`);
     }
   }
-  $('resultText').value = output.join('\n');
-  const total = output.length;
-  $('outputCount').textContent = `${total} ${total === 1 ? 'совпадение' : total < 5 ? 'совпадения' : 'совпадений'}`;
+  $('resultText').value = confident.join('\n');
+  $('reviewText').value = review.join('\n');
+  $('outputCount').textContent = `${confident.length} найдено`;
+  $('reviewCount').textContent = `${review.length} на проверку`;
   $('matchSummary').textContent = filters.length
-    ? `Найдено ${total} из ${filters.length} фильтров. ${reviewCount ? `${reviewCount} совпадений требуют проверки — они отмечены ⚠.` : 'Сомнительных совпадений нет.'} Ненайденные фильтры пропущены.`
+    ? `Всего фильтров: ${filters.length}. Уверенных совпадений: ${confident.length}. Требуют проверки: ${review.length}.`
     : 'Не удалось распознать список фильтров. Проверь, что в скопированном тексте есть названия фильтров с категориями в квадратных скобках.';
 }
 $('sourceText').addEventListener('input', () => $('inputCount').textContent = `${$('sourceText').value.length} символов`);
 $('matchButton').addEventListener('click', runMatcher);
-$('clearInput').addEventListener('click', () => { $('sourceText').value = ''; $('resultText').value = ''; $('inputCount').textContent = '0 символов'; $('outputCount').textContent = '—'; $('matchSummary').textContent = 'Ненайденные фильтры пропускаются. Сомнительные совпадения будут отмечены ⚠ ПРОВЕРИТЬ.'; });
+$('clearInput').addEventListener('click', () => { $('sourceText').value = ''; $('resultText').value = ''; $('reviewText').value = ''; $('inputCount').textContent = '0 символов'; $('outputCount').textContent = '—'; $('reviewCount').textContent = '—'; $('matchSummary').textContent = 'Сюда попадают неоднозначные совпадения и фильтры, для которых значение не найдено.'; });
 $('copyButton').addEventListener('click', async () => { const value = $('resultText').value; if (!value) return; try { await navigator.clipboard.writeText(value); $('copyStatus').textContent = 'Скопировано'; } catch { $('resultText').select(); document.execCommand('copy'); $('copyStatus').textContent = 'Скопировано'; } setTimeout(() => $('copyStatus').textContent = '', 1800); });
+
+$('copyReviewButton').addEventListener('click', async () => { const value = $('reviewText').value; if (!value) return; try { await navigator.clipboard.writeText(value); $('reviewCopyStatus').textContent = 'Скопировано'; } catch { $('reviewText').select(); document.execCommand('copy'); $('reviewCopyStatus').textContent = 'Скопировано'; } setTimeout(() => $('reviewCopyStatus').textContent = '', 1800); });

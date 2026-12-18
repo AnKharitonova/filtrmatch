@@ -221,3 +221,10 @@ button { -webkit-appearance: none; appearance: none; }
 .delimiter-btn { background: var(--pink-50) !important; border-color: var(--pink-200) !important; color: var(--pink-700) !important; }
 .delimiter-btn:hover, .delimiter-btn.active { background: var(--pink-100) !important; border-color: var(--pink-300) !important; color: var(--pink-700) !important; }
 .custom-delimiter { display: block; width: min(100%, 420px); min-height: 40px; background: var(--pink-50) !important; border-color: var(--pink-200) !important; color: var(--ink) !important; }
+
+/* Отдельный блок совпадений, требующих проверки */
+.review-panel { border-color: #ead9c8; }
+.review-panel .panel-heading label { color: #9a704d; }
+.review-panel textarea { background: #fffdf9; }
+.review-panel .copy-button { border-color: #ead9c8; background: #fbf3e9; color: #8e6747; }
+.review-panel .copy-button:hover { background: #f5e8d9; }

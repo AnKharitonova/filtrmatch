@@ -10,12 +10,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <style>
-    .workspace { grid-template-areas: "input output" "help help"; }
+    .workspace { grid-template-areas: "input output" "input review" "help help"; }
+    .review-panel { grid-area: review; }
+    .review-panel textarea { min-height: 180px; }
+    .review-count { color: #b77c58; font-size: 10px; }
     .help-panel { grid-area: help; }
     .hint { color: var(--muted); font-size: 11px; line-height: 1.6; margin: 12px 0 0; }
     .match-summary { color: var(--muted); font-size: 11px; }
     .output-panel textarea { min-height: 310px; }
-    @media (max-width:700px) { .workspace { grid-template-areas: "input" "output" "help"; } }
+    @media (max-width:700px) { .workspace { grid-template-areas: "input" "output" "review" "help"; } }
   </style>
 </head>
 <body>
@@ -47,10 +50,15 @@
         <button class="convert-button" id="matchButton" type="button">Подобрать фильтры <span aria-hidden="true">→</span></button>
       </div>
       <div class="panel output-panel">
-        <div class="panel-heading"><label for="resultText">Результат</label><span class="output-count" id="outputCount">—</span></div>
-        <textarea id="resultText" placeholder="Здесь появятся найденные пары «фильтр: значение»…" spellcheck="false" readonly></textarea>
-        <div class="output-actions"><button class="copy-button" id="copyButton" type="button"><span>▣</span> Копировать результат</button><span class="copy-status" id="copyStatus" role="status"></span></div>
-        <p class="hint" id="matchSummary">Ненайденные фильтры пропускаются. Неоднозначные совпадения не подставляются.</p>
+        <div class="panel-heading"><label for="resultText">Уверенные совпадения</label><span class="output-count" id="outputCount">—</span></div>
+        <textarea id="resultText" placeholder="Здесь появятся уверенно найденные пары «фильтр: значение»…" spellcheck="false" readonly></textarea>
+        <div class="output-actions"><button class="copy-button" id="copyButton" type="button"><span>▣</span> Копировать уверенные</button><span class="copy-status" id="copyStatus" role="status"></span></div>
+      </div>
+      <div class="panel review-panel">
+        <div class="panel-heading"><label for="reviewText">Нужно проверить</label><span class="review-count" id="reviewCount">—</span></div>
+        <textarea id="reviewText" placeholder="Здесь будут сомнительные совпадения и фильтры без найденного значения…" spellcheck="false" readonly></textarea>
+        <div class="output-actions"><button class="copy-button" id="copyReviewButton" type="button"><span>▣</span> Копировать список проверки</button><span class="copy-status" id="reviewCopyStatus" role="status"></span></div>
+        <p class="hint" id="matchSummary">Сюда попадают неоднозначные совпадения и фильтры, для которых значение не найдено.</p>
       </div>
       <div class="panel help-panel"><div class="settings-title"><span class="settings-icon">✧</span> Как работает подбор</div><p class="hint">Инструмент читает названия фильтров и характеристики, сопоставляет похожие формулировки и выводит найденные значения в исходном порядке фильтров. Уверенные совпадения выводятся обычно, а неоднозначные или неточные помечаются значком ⚠ и подписью «ПРОВЕРИТЬ». Если есть несколько близких вариантов, они показываются рядом. Ненайденные фильтры пропускаются.</p></div>
     </section>
